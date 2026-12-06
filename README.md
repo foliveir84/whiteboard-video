@@ -39,15 +39,15 @@ Choose the directory matching your AI coding agent:
 
 - **Antigravity:**
   ```bash
-  git clone https://github.com/<your-username>/whiteboard-video.git ~/.gemini/config/skills/whiteboard-video
+  git clone https://github.com/foliveir84/whiteboard-video.git ~/.gemini/config/skills/whiteboard-video
   ```
 - **Claude Code:**
   ```bash
-  git clone https://github.com/<your-username>/whiteboard-video.git ~/.claude/skills/whiteboard-video
+  git clone https://github.com/foliveir84/whiteboard-video.git ~/.claude/skills/whiteboard-video
   ```
 - **Codex / Cursor / OpenCode (universal `.agents` path):**
   ```bash
-  git clone https://github.com/<your-username>/whiteboard-video.git ~/.agents/skills/whiteboard-video
+  git clone https://github.com/foliveir84/whiteboard-video.git ~/.agents/skills/whiteboard-video
   ```
 
 ### 2. Run Setup (One-Time)
