@@ -116,6 +116,16 @@ python scripts/run.py qa path/to/project
 
 ---
 
+## Credits & Third-Party Notices
+
+- Rendering, staging, and narration pipeline adapted from [petergyang/video-explainer](https://github.com/petergyang/video-explainer) (MIT License).
+- Deterministic HTML-to-MP4 runtime powered by [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) (Apache-2.0 License).
+- Bundled typography uses [Inter](fonts/OFL.txt) (SIL Open Font License 1.1).
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details.
+
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
