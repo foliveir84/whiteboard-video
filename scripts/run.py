@@ -1,7 +1,7 @@
 """Unified cross-platform CLI runner for whiteboard-video tools.
 
 Usage:
-  python scripts/run.py <narrate|align|render|qa|capture|media> <args...>
+  python scripts/run.py <narrate|align|render|qa|capture|media|icons> <args...>
 
 Automatically re-executes inside ~/.cache/whiteboard-video/venv (or fallback
 ~/.cache/video-explainer/venv) when invoked with system Python lacking numpy.
@@ -21,6 +21,7 @@ COMMANDS = {
     "qa": "qa.py",
     "capture": "capture.py",
     "media": "media.py",
+    "icons": "icons.py",
     "build": "build.py",
 }
 
@@ -36,7 +37,7 @@ def find_venv_python() -> str | None:
 
 def main() -> None:
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
-        print("Usage: python run.py <narrate|align|render|qa|capture|media> [args...]")
+        print("Usage: python run.py <narrate|align|render|qa|capture|media|icons> [args...]")
         sys.exit(0)
 
     cmd = sys.argv[1].lower()
