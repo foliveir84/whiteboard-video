@@ -60,9 +60,22 @@
         background: var(--wb-accent); border: 4.5px solid var(--wb-ink);
         box-shadow: 7px 9px 0 var(--wb-ink); font: 900 42px/1.1 Ftitle, sans-serif; color: #FFFFFF; white-space: nowrap;
       }
+      .wb-hand { position: absolute; translate: -50% -50%; font: 400 34px/1.2 Fhand, Fbody, cursive; text-align: center; }
+      .wb-note { position: absolute; translate: -50% -50%; font: 400 28px/1.25 Fhand, Fbody, cursive; color: var(--wb-muted); text-align: center; }
+      .wb-sketch { filter: url(#wb-sketch); }
+      .wb-icon { display: block; overflow: visible; }
+      .wb-illustration { position: absolute; translate: -50% -50%; mix-blend-mode: multiply; pointer-events: none; }
     </style>
 
     <div class="st-stage paper wb-root">
+      <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+        <defs>
+          <filter id="wb-sketch" x="-8%" y="-8%" width="116%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.35" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+      </svg>
       <canvas id="backdrop" class="st-backdrop" data-layout-allow-overflow></canvas>
       <div class="wb-vignette" data-layout-allow-overflow></div>
       <div id="cam-shake" class="st-cam-shake" data-layout-allow-overflow>

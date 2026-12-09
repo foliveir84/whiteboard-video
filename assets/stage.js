@@ -311,6 +311,151 @@
       return stage;
     }
 
+    function drawIcon(sel, t, cfg) {
+      cfg = cfg || {};
+      const strokeDur = cfg.strokeDur !== undefined ? cfg.strokeDur : 0.65;
+      const fillDur = cfg.fillDur !== undefined ? cfg.fillDur : 0.32;
+      const fillDelay = cfg.fillDelay !== undefined ? cfg.fillDelay : strokeDur * 0.55;
+      const ease = cfg.ease || "power2.inOut";
+      const targets = global.gsap.utils.toArray(sel);
+
+      targets.forEach(function (root) {
+        if (!root) return;
+        const shapes = Array.from(
+          root.querySelectorAll("path, circle, ellipse, rect, line, polyline, polygon")
+        );
+        if (!shapes.length) {
+          popIn(root, t, { dur: strokeDur });
+          return;
+        }
+        const strokeEls = [];
+        const fillEls = [];
+        shapes.forEach(function (el) {
+          const st = el.getAttribute("stroke") || global.getComputedStyle(el).stroke;
+          const fl = el.getAttribute("fill") || global.getComputedStyle(el).fill;
+          const hasStroke = st && st !== "none" && st !== "transparent";
+          const hasFill = fl && fl !== "none" && fl !== "transparent";
+          if (hasStroke) strokeEls.push(el);
+          if (hasFill) fillEls.push(el);
+        });
+
+        if (cfg.strokeColor) {
+          strokeEls.forEach(function (el) { el.setAttribute("stroke", cfg.strokeColor); });
+        }
+        if (cfg.accent) {
+          fillEls.forEach(function (el) {
+            const fl = (el.getAttribute("fill") || "").toLowerCase();
+            if (fl && fl !== "#000" && fl !== "#000000" && fl !== "#fff" && fl !== "#ffffff") {
+              el.setAttribute("fill", cfg.accent);
+            }
+          });
+        }
+
+        if (strokeEls.length) {
+          strokeEls.forEach(function (el, idx) {
+            const len = measureSvgLength(el);
+            global.gsap.set(el, {
+              autoAlpha: 0,
+              strokeDasharray: len,
+              strokeDashoffset: len,
+            });
+            const ti = t + Math.min(idx * 0.03, strokeDur * 0.35);
+            tl.to(el, { autoAlpha: 1, duration: 0.04, ease: "none" }, ti);
+            tl.to(el, { strokeDashoffset: 0, duration: strokeDur, ease: ease }, ti);
+          });
+          const fillOnly = fillEls.filter(function (el) { return strokeEls.indexOf(el) === -1; });
+          if (fillOnly.length) {
+            global.gsap.set(fillOnly, { autoAlpha: 0 });
+            tl.to(fillOnly, { autoAlpha: 1, duration: fillDur, ease: "power2.out" }, t + fillDelay);
+          }
+        } else {
+          // Pure fill-only vector icon (e.g. flat logo): pop in smoothly
+          popIn(root, t, { dur: Math.max(0.35, strokeDur * 0.7), fromScale: 0.82 });
+        }
+      });
+      return stage;
+    }
+
+    function hollowArrow(x1, y1, x2, y2, opts) {
+      opts = opts || {};
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const ux = dx / len, uy = dy / len;
+      const px = -uy, py = ux;
+      const shaftW = opts.shaftWidth || 16;
+      const headW = opts.headWidth || 38;
+      const headL = Math.min(len * 0.45, opts.headLength || 36);
+      const sx = x2 - ux * headL, sy = y2 - uy * headL;
+      const pts = [
+        [x1 + px * shaftW * 0.5, y1 + py * shaftW * 0.5],
+        [sx + px * shaftW * 0.5, sy + py * shaftW * 0.5],
+        [sx + px * headW * 0.5, sy + py * headW * 0.5],
+        [x2, y2],
+        [sx - px * headW * 0.5, sy - py * headW * 0.5],
+        [sx - px * shaftW * 0.5, sy - py * shaftW * 0.5],
+        [x1 - px * shaftW * 0.5, y1 - py * shaftW * 0.5],
+      ];
+      return "M" + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" L") + " Z";
+    }
+
+    function curvedArrow(x1, y1, x2, y2, opts) {
+      opts = opts || {};
+      const bend = opts.bend !== undefined ? opts.bend : -60;
+      const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const cx = mx + (-dy / len) * bend;
+      const cy = my + (dx / len) * bend;
+      const ang = Math.atan2(y2 - cy, x2 - cx);
+      const hl = opts.headLength || 22;
+      const ha = 0.48;
+      const h1x = x2 - Math.cos(ang - ha) * hl, h1y = y2 - Math.sin(ang - ha) * hl;
+      const h2x = x2 - Math.cos(ang + ha) * hl, h2y = y2 - Math.sin(ang + ha) * hl;
+      return (
+        `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ` +
+        `M${h1x.toFixed(1)},${h1y.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} L${h2x.toFixed(1)},${h2y.toFixed(1)}`
+      );
+    }
+
+    function lightningArrow(x1, y1, x2, y2, opts) {
+      opts = opts || {};
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const ux = dx / len, uy = dy / len;
+      const px = -uy, py = ux;
+      const jag = opts.jag || 26;
+      const p1x = x1 + ux * len * 0.42 + px * jag, p1y = y1 + uy * len * 0.42 + py * jag;
+      const p2x = x1 + ux * len * 0.52 - px * jag * 0.7, p2y = y1 + uy * len * 0.52 - py * jag * 0.7;
+      const ang = Math.atan2(y2 - p2y, x2 - p2x);
+      const hl = opts.headLength || 28;
+      const ha = 0.52;
+      const h1x = x2 - Math.cos(ang - ha) * hl, h1y = y2 - Math.sin(ang - ha) * hl;
+      const h2x = x2 - Math.cos(ang + ha) * hl, h2y = y2 - Math.sin(ang + ha) * hl;
+      return (
+        `M${x1.toFixed(1)},${y1.toFixed(1)} L${p1x.toFixed(1)},${p1y.toFixed(1)} ` +
+        `L${p2x.toFixed(1)},${p2y.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} ` +
+        `M${h1x.toFixed(1)},${h1y.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} L${h2x.toFixed(1)},${h2y.toFixed(1)}`
+      );
+    }
+
+    function boardDivider(x1, y1, x2, y2, opts) {
+      opts = opts || {};
+      const segs = opts.segments || 6;
+      const wobble = opts.wobble !== undefined ? opts.wobble : 3.2;
+      const rng = mulberry32(opts.seed || 42);
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const px = -dy / len, py = dx / len;
+      const pts = [`M${x1.toFixed(1)},${y1.toFixed(1)}`];
+      for (let i = 1; i < segs; i++) {
+        const k = i / segs;
+        const j = (rng() - 0.5) * 2 * wobble;
+        pts.push(`L${(x1 + dx * k + px * j).toFixed(1)},${(y1 + dy * k + py * j).toFixed(1)}`);
+      }
+      pts.push(`L${x2.toFixed(1)},${y2.toFixed(1)}`);
+      return pts.join(" ");
+    }
+
     function highlightSweep(sel, t, dur) {
       let d = 0.48;
       let ease = "power2.out";
@@ -999,6 +1144,11 @@
       fadeOut,
       implode,
       drawStroke,
+      drawIcon,
+      hollowArrow,
+      curvedArrow,
+      lightningArrow,
+      boardDivider,
       highlightSweep,
       stampSlam,
       kineticPunch,
