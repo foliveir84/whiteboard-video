@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, "..");
 const STAGE_JS_PATH = path.join(ROOT, "assets", "stage.js");
 const TEMPLATE_HTML_PATH = path.join(ROOT, "assets", "whiteboard-template.html");
 
-function loadStageSandbox() {
+function loadStageSandbox(sandboxOpts = {}) {
   const setCalls = [];
   const toCalls = [];
 
@@ -56,13 +56,17 @@ function loadStageSandbox() {
   const windowObj = {
     gsap: gsapStub,
     addEventListener() {},
-    getComputedStyle(el) {
-      return {
-        stroke: (el && el.getAttribute && el.getAttribute("stroke")) || "none",
-        fill: (el && el.getAttribute && el.getAttribute("fill")) || "none",
-      };
-    },
   };
+  if (!sandboxOpts.omitGetComputedStyle) {
+    windowObj.getComputedStyle =
+      sandboxOpts.getComputedStyle ||
+      function (el) {
+        return {
+          stroke: (el && el.getAttribute && el.getAttribute("stroke")) || "none",
+          fill: (el && el.getAttribute && el.getAttribute("fill")) || "none",
+        };
+      };
+  }
 
   const documentObj = {
     querySelector() {
@@ -218,4 +222,81 @@ test("whiteboard-template.html includes #wb-sketch filter and Whiteboard v2 CSS 
     /\.wb-illustration\s*\{[^}]*mix-blend-mode:\s*multiply/s,
     "template must include .wb-illustration with mix-blend-mode: multiply"
   );
+});
+
+test("stage.drawIcon treats rgba(0, 0, 0, 0) stroke from getComputedStyle as empty and falls back to popIn", () => {
+  const { stage, setCalls, toCalls } = loadStageSandbox({
+    getComputedStyle(el) {
+      return {
+        stroke: "rgba(0, 0, 0, 0)",
+        fill: (el && el.getAttribute && el.getAttribute("fill")) || "rgba(0, 0, 0, 0)",
+      };
+    },
+  });
+
+  const fillOnlyPath = makeFakeElement("path", { fill: "#059669" }, 180);
+  const fakeSvgRoot = {
+    querySelectorAll() {
+      return [fillOnlyPath];
+    },
+  };
+
+  stage.drawIcon(fakeSvgRoot, 2.0, { strokeDur: 0.6 });
+
+  const strokeSet = setCalls.find(
+    (c) => c.target === fillOnlyPath && c.vars.strokeDasharray !== undefined
+  );
+  assert.equal(
+    strokeSet,
+    undefined,
+    "fill-only path with rgba(0, 0, 0, 0) computed stroke must not be classified as stroke"
+  );
+
+  const popSet = setCalls.find(
+    (c) => c.target === fakeSvgRoot && c.vars.autoAlpha === 0 && c.vars.scale === 0.82
+  );
+  assert.ok(popSet, "fill-only icon must fall back to popIn (gsap.set scale: 0.82)");
+
+  const popAnim = toCalls.find(
+    (c) => c.target === fakeSvgRoot && c.vars.autoAlpha === 1 && c.vars.scale === 1 && c.position === 2.0
+  );
+  assert.ok(popAnim, "fill-only icon must animate popIn to scale: 1 at t=2.0");
+});
+
+test("stage.drawIcon works when global.getComputedStyle is undefined", () => {
+  const { stage, setCalls, toCalls } = loadStageSandbox({ omitGetComputedStyle: true });
+
+  const strokePath = makeFakeElement("path", { stroke: "#18181B" }, 200);
+  const fillPath = makeFakeElement("path", { fill: "#059669" }, 150);
+  const fakeSvgRoot = {
+    querySelectorAll() {
+      return [strokePath, fillPath];
+    },
+  };
+
+  assert.doesNotThrow(() => {
+    stage.drawIcon(fakeSvgRoot, 1.0, { strokeDur: 0.5 });
+  });
+
+  const strokeSet = setCalls.find(
+    (c) => c.target === strokePath && c.vars.strokeDasharray === 200
+  );
+  assert.ok(strokeSet, "stroke path must still be animated when getComputedStyle is undefined");
+
+  const fillAnim = toCalls.find(
+    (c) =>
+      (c.target === fillPath || (Array.isArray(c.target) && c.target.includes(fillPath))) &&
+      c.vars.autoAlpha === 1
+  );
+  assert.ok(fillAnim, "fill-only path must still fade in when getComputedStyle is undefined");
+});
+
+test("stage.boardDivider with seed: 0 differs from default seed (42)", () => {
+  const { stage } = loadStageSandbox();
+  const d0 = stage.boardDivider(0, 0, 0, 400, { seed: 0 });
+  const dDefault = stage.boardDivider(0, 0, 0, 400);
+  const d42 = stage.boardDivider(0, 0, 0, 400, { seed: 42 });
+
+  assert.equal(dDefault, d42, "default seed should remain 42");
+  assert.notEqual(d0, dDefault, "seed: 0 must not fall back to default seed 42");
 });

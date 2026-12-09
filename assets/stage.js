@@ -330,11 +330,23 @@
         }
         const strokeEls = [];
         const fillEls = [];
+        function isVisiblePaint(val) {
+          if (!val) return false;
+          const norm = String(val).trim().toLowerCase().replace(/\s+/g, " ");
+          return (
+            norm !== "" &&
+            norm !== "none" &&
+            norm !== "transparent" &&
+            norm !== "rgba(0, 0, 0, 0)" &&
+            norm !== "rgba(0,0,0,0)"
+          );
+        }
         shapes.forEach(function (el) {
-          const st = el.getAttribute("stroke") || global.getComputedStyle(el).stroke;
-          const fl = el.getAttribute("fill") || global.getComputedStyle(el).fill;
-          const hasStroke = st && st !== "none" && st !== "transparent";
-          const hasFill = fl && fl !== "none" && fl !== "transparent";
+          const cs = typeof global.getComputedStyle === "function" ? global.getComputedStyle(el) : null;
+          const st = el.getAttribute("stroke") || (cs ? cs.stroke : "");
+          const fl = el.getAttribute("fill") || (cs ? cs.fill : "");
+          const hasStroke = isVisiblePaint(st);
+          const hasFill = isVisiblePaint(fl);
           if (hasStroke) strokeEls.push(el);
           if (hasFill) fillEls.push(el);
         });
@@ -442,7 +454,7 @@
       opts = opts || {};
       const segs = opts.segments || 6;
       const wobble = opts.wobble !== undefined ? opts.wobble : 3.2;
-      const rng = mulberry32(opts.seed || 42);
+      const rng = mulberry32(opts.seed !== undefined ? opts.seed : 42);
       const dx = x2 - x1, dy = y2 - y1;
       const len = Math.max(1, Math.hypot(dx, dy));
       const px = -dy / len, py = dx / len;
