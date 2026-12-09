@@ -113,8 +113,9 @@ Use `assets/whiteboard-template.html` as the base:
 - **Typographic Contrast:** Pair bold clean sans-serif `Ftitle`/`Fbody` (`InterVariable`) with handwritten `Fhand` (`Patrick Hand`, `.wb-hand` / `.wb-note`) for informal numbers, side notes, and whiteboard annotations.
 - **Organic Arrows & Dividers:** Generate hand-drawn connectors with `stage.hollowArrow(...)`, `stage.curvedArrow(...)`, `stage.lightningArrow(...)`, and `stage.boardDivider(...)`, styled with `.wb-sketch` (`#wb-sketch` SVG filter). Apply `.wb-sketch` **ONLY** to arrows, dividers, and frames — **NEVER** to small text or app screenshots.
 - **Tier-3 Illustrations:** Embed approved Gemini white-background PNGs with `<img class="wb-illustration" src="media/...">` (`mix-blend-mode: multiply` blends pure `#FFFFFF` seamlessly onto `#FAF8F4`).
-- **Opening Frame Rule (`t=0.0`):** Keep the opening headline visible from `t=0` (animate strokes/stamps starting at `t=0.05s`) so frame 0 is never blank white.
-- **Pacing Rule:** Trigger a fresh visual beat every `2–3s` synced with `stage.cue(sceneId, word, fallback)`.
+- **Opening Frame Rule (`t=0.0`):** Keep the opening headline visible from `t=0` and start drawing the first focal element at `t=0.05s` so frame 0 is never blank white.
+- **Scene Entry Anchor Rule (`s02`..`sN`):** Never leave a new scene showing only a title over an empty canvas for `>1.0s` after `whipTo`. Always start drawing the scene's primary focal anchor (first Iconify icon, diagram frame, or screenshot) at `S.start + 0.25s–0.45s`, even if the first keyword cue appears later in the sentence; use `stage.cue(...)` for the subsequent beats (`2nd` icon, arrows, stamps, handwritten notes).
+- **Pacing Rule (`1.2–2.0s` Beats):** Trigger a fresh visual beat every `1.2–2.0s` (hard ceiling `2.5s`, especially in `9:16` vertical) so the canvas continuously builds and never stalls.
 - **Whip-Pan Zones:** Space zones along X (`1800px` apart for `9:16`, `2600px` for `16:9`) and transition with `stage.whipTo(S.start, { x, y: 0, scale: 1.0, dur: 0.50 })`.
 - **Caption Safe Zone (`9:16`):** Keep all zone art within `x ∈ [-460, +460]` and `y ∈ [-660, +240]` inside `#cam` (clears `y=1240` captions cleanly). Mark every container/SVG outside viewport bounds with `data-layout-allow-overflow`.
 
@@ -126,7 +127,7 @@ Use `assets/whiteboard-template.html` as the base:
    ```bash
    python <SKILL_DIR>/scripts/run.py render "<project>" --preview
    ```
-2. **Gate 2 (Mandatory):** Inspect `work/preview/contact.jpg` visually. Verify frame 0 is populated, zero text wraps unexpectedly or clips at edges, real screenshot crops & hand-drawn circles/arrows align accurately, captions stay clear of drawings, and the whiteboard outro is crisp. Present `contact.jpg` to the user for confirmation before final 1080p rendering, and **explicitly ask whether any programmatic SVG should be upgraded with a Tier-3 Gemini Image illustration** (`icons generate ... --confirmed`).
+2. **Gate 2 (Mandatory):** Inspect `work/preview/contact.jpg` visually. Verify frame 0 is populated, **no scene start shows only a title over an empty canvas** (if any frame is empty, pull its primary anchor forward to `S.start + 0.25s`), zero text wraps unexpectedly or clips at edges, real screenshot crops & hand-drawn circles/arrows align accurately, captions stay clear of drawings, and the whiteboard outro is crisp. Present `contact.jpg` to the user for confirmation before final 1080p rendering, and **explicitly ask whether any programmatic SVG should be upgraded with a Tier-3 Gemini Image illustration** (`icons generate ... --confirmed`).
 3. Render final 1080p MP4 & verify `10/10` QA:
    ```bash
    python <SKILL_DIR>/scripts/run.py render "<project>"
