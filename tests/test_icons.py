@@ -1,6 +1,4 @@
 import io
-import json
-import os
 import sys
 import tempfile
 import unittest
@@ -98,6 +96,39 @@ class TestIconsSanitizeAndGeminiFallback(unittest.TestCase):
         with patch.object(icons, "settings_key", return_value=None):
             res = icons.generate_gemini_illustration("pharmacist", "out.png", confirmed=True)
         self.assertEqual(res["status"], "fallback")
+
+    def test_gemini_generate_sends_api_key_in_header_not_url(self):
+        captured = {}
+
+        def _fake_urlopen(req, timeout=60):
+            captured["req"] = req
+            raise urllib.error.URLError("stop after capture")
+
+        with patch.object(icons, "settings_key", return_value="secret-key-123"), patch(
+            "urllib.request.urlopen", side_effect=_fake_urlopen
+        ):
+            icons.generate_gemini_illustration("pharmacist", "out.png", confirmed=True)
+
+        req = captured["req"]
+        self.assertNotIn("secret-key-123", req.full_url)
+        self.assertNotIn("key=", req.full_url)
+        headers_lower = {k.lower(): v for k, v in req.header_items()}
+        self.assertEqual(headers_lower.get("x-goog-api-key"), "secret-key-123")
+
+    def test_sanitize_svg_handles_single_quoted_attrs_and_url_quotes(self):
+        raw = (
+            "<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'>"
+            "<defs><linearGradient id='g1'><stop offset='0'/></linearGradient></defs>"
+            "<path fill=\"url('#g1')\" stroke='url(\"#g1\")' href='#g1' d='M0 0h72'/></svg>"
+        )
+        out = icons.sanitize_svg_for_inline(raw, "openmoji:pill", id_prefix="m2")
+        self.assertNotIn("width='72'", out)
+        self.assertNotIn("height='72'", out)
+        self.assertIn("viewBox='0 0 72 72'", out)
+        self.assertIn("id='m2_g1'", out)
+        self.assertIn("url('#m2_g1')", out)
+        self.assertIn('url("#m2_g1")', out)
+        self.assertIn("href='#m2_g1'", out)
 
 
 if __name__ == "__main__":

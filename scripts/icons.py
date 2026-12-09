@@ -116,7 +116,7 @@ def fetch_iconify_svg(icon_id: str) -> str:
         return cpath.read_text(encoding="utf-8")
 
     prefix, _, name = icon_id.partition(":")
-    url = f"{ICONIFY_BASE}/{urllib.parse.quote(prefix)}/{urllib.parse.quote(name)}.svg"
+    url = f"{ICONIFY_BASE}/{urllib.parse.quote(prefix, safe='')}/{urllib.parse.quote(name, safe='')}.svg"
     try:
         svg_text = _http_get_text(url)
     except Exception as err:
@@ -138,22 +138,24 @@ def sanitize_svg_for_inline(svg_text: str, icon_id: str, id_prefix: str | None =
     slug = id_prefix or ("wbi_" + hashlib.sha1(icon_id.encode("utf-8")).hexdigest()[:8])
     cleaned = re.sub(r"<\?xml[^>]*\?>", "", svg_text, flags=re.I).strip()
 
-    # Collect all defined IDs inside the SVG
-    ids = set(re.findall(r'\bid="([^"]+)"', cleaned))
+    # Collect all defined IDs inside the SVG (single- or double-quoted)
+    ids = {m[1] for m in re.findall(r"""\bid=(["'])([^"']+)\1""", cleaned)}
     for old_id in sorted(ids, key=len, reverse=True):
         new_id = f"{slug}_{old_id}"
-        cleaned = cleaned.replace(f'id="{old_id}"', f'id="{new_id}"')
+        for q in ('"', "'"):
+            cleaned = cleaned.replace(f"id={q}{old_id}{q}", f"id={q}{new_id}{q}")
+            cleaned = cleaned.replace(f"url({q}#{old_id}{q})", f"url({q}#{new_id}{q})")
+            cleaned = cleaned.replace(f"href={q}#{old_id}{q}", f"href={q}#{new_id}{q}")
+            cleaned = cleaned.replace(f"xlink:href={q}#{old_id}{q}", f"xlink:href={q}#{new_id}{q}")
         cleaned = cleaned.replace(f"url(#{old_id})", f"url(#{new_id})")
-        cleaned = cleaned.replace(f'href="#{old_id}"', f'href="#{new_id}"')
-        cleaned = cleaned.replace(f'xlink:href="#{old_id}"', f'xlink:href="#{new_id}"')
 
     def _clean_root(match: re.Match[str]) -> str:
         attrs = match.group(1)
-        attrs = re.sub(r'\s(?:width|height)="[^"]*"', "", attrs)
+        attrs = re.sub(r"""\s(?:width|height)=(["'])[^"']*\1""", "", attrs)
         if 'data-wb-icon=' not in attrs:
             attrs += f' data-wb-icon="{html.escape(icon_id)}"'
-        if 'class="' in attrs:
-            attrs = re.sub(r'class="([^"]*)"', r'class="\1 wb-icon"', attrs, count=1)
+        if re.search(r"""\bclass=(["'])""", attrs):
+            attrs = re.sub(r"""\bclass=(["'])([^"']*)\1""", r'class=\1\2 wb-icon\1', attrs, count=1)
         else:
             attrs += ' class="wb-icon"'
         return f"<svg{attrs}>"
@@ -212,7 +214,7 @@ def generate_gemini_illustration(prompt: str, out_path: str, accent: str = "#059
     )
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{GEMINI_IMAGE_MODEL}:generateContent?key={urllib.parse.quote(api_key)}"
+        f"{GEMINI_IMAGE_MODEL}:generateContent"
     )
     body = json.dumps({
         "contents": [{"parts": [{"text": styled_prompt}]}],
@@ -221,7 +223,11 @@ def generate_gemini_illustration(prompt: str, out_path: str, accent: str = "#059
     req = urllib.request.Request(
         url,
         data=body,
-        headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+            "User-Agent": USER_AGENT,
+        },
         method="POST",
     )
     try:
