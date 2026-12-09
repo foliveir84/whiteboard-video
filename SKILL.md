@@ -9,7 +9,7 @@ Standalone skill for producing clean, high-retention **Whiteboard Crypto-style v
 
 All scripts run via the unified cross-platform runner:
 ```bash
-python <SKILL_DIR>/scripts/run.py <narrate|align|render|qa|capture|media> <args...>
+python <SKILL_DIR>/scripts/run.py <narrate|align|render|qa|capture|media|icons> <args...>
 ```
 Where `<SKILL_DIR>` is the directory containing this `SKILL.md`.
 
@@ -39,8 +39,20 @@ Always start by confirming these **4 choices** (skip only what the user already 
    - Never dump tech stack jargon as a selling point.
 2. **Real Screenshots Check (Hybrid Mode):**
    - **If a live URL or runnable local web app exists:** Capture crisp high-DPI PNG screenshots (using `capture.py` or Playwright on an isolated temp DB copy with sensitive names/data masked) and pin them onto the whiteboard inside `.wb-clipping` frames with `.wb-tape` strips and hand-drawn marker circles/arrows pointing directly at real UI numbers/buttons.
-   - **If no UI/screenshots exist (Pure Whiteboard Mode):** Design concrete, domain-specific SVG whiteboard drawings (documents, receipts, speech bubbles, medicine cartons, scales, bar charts, timelines, equations `A + B = C`) — **strictly forbidding** generic abstract spheres, blobs, or random geometric fillers.
-3. **Dynamic Brand & Outro Detection:**
+3. **Mandatory 3-Tier Graphic Waterfall (Icons & Illustrations):**
+   - **Tier 1 (Always First — Free, Iconify API):** Search curated packs (`cartoon`: `openmoji` priority, `streamline-emojis`, `noto`, `fluent-emoji-flat`; `line`: `tabler`, `lucide`, `streamline`, `phosphor`; `logo`: `logos`, `simple-icons`, `skill-icons`):
+     ```bash
+     python <SKILL_DIR>/scripts/run.py icons search "<query>" --tier <cartoon|line|logo> [--sheet "<project>/work/sheet-<slug>.html"]
+     python <SKILL_DIR>/scripts/run.py icons fetch "<prefix:name>" "<project>/media/icons/<name>.svg" --inline
+     ```
+     Use `cartoon` for focal objects/metaphors, `logo` for real brands, and `line` for minimalist UI icons.
+   - **Tier 2 (Automatic Free Fallback):** Only if no Iconify icon fits the concept well, build a concrete, domain-specific programmatic SVG directly in `graphics/whiteboard.html` (documents, receipts, medicine cartons, scales, bar charts, timelines, equations) — **strictly forbidding** abstract spheres, blobs, or random geometric fillers.
+   - **Tier 3 (Opt-in Gemini Image Escalation — Never Automatic):** Never run `icons generate` without explicit user confirmation. Offer it only at **Gate 1** or **Gate 2** (after inspecting `work/preview/contact.jpg`) if a programmatic graphic is not visually satisfactory:
+     ```bash
+     python <SKILL_DIR>/scripts/run.py icons generate "<prompt>" "<project>/media/<name>.png" --confirmed --accent "<hex>"
+     ```
+     If Gemini returns `status: "fallback"` (missing key, no credit, or quota limit), keep the free Tier 1/2 visual cleanly without failing.
+4. **Dynamic Brand & Outro Detection:**
    - Inspect the workspace for brand name, domain/CTA, primary accent color (CSS/Tailwind config/README), and logo files (`*.png`, `*.svg`).
    - Keep the **Whiteboard Canvas fixed** (`#FAF8F4` warm paper, `#18181B` marker ink, `#FDE047` highlighter yellow, `#DC2626` coral danger, `#18181BE6` caption pill) and adapt `--wb-accent` to the project's primary brand color (default fallback: Emerald `#059669` or Teal `#0284C7`).
    - Propose the **Outro** in Gate 1 (do NOT hardcode any unrelated brand):
@@ -54,8 +66,8 @@ Always start by confirming these **4 choices** (skip only what the user already 
 
 **STOP** before creating `graphics/whiteboard.html` and present a concise table with:
 1. Scene-by-scene narration (`s01`..`sN` + silent `outro`) in the target language.
-2. Whiteboard visual plan per scene (exact hand-drawn SVG elements, equations, and which real screenshots appear where).
-3. Selected accent color, Gemini voice, aspect ratio, and outro design.
+2. Whiteboard visual plan per scene, explicitly listing the **graphic source** (`Iconify`, `Programmatic SVG`, or `App Screenshot`) alongside the exact elements/equations.
+3. Selected accent color, Gemini voice, aspect ratio, and outro design (and offer Tier-3 Gemini escalation only if the user prefers it over a planned programmatic SVG).
 
 Proceed only after user approval.
 
@@ -97,7 +109,10 @@ Point every scene (`s01`..`sN` and `outro`) to `graphic: graphics/whiteboard.htm
 
 ### 4. Continuous Whiteboard (`graphics/whiteboard.html`)
 Use `assets/whiteboard-template.html` as the base:
-- **No hand graphic:** Animate pure live marker strokes via `stage.drawStroke(...)`, yellow marker sweeps via `stage.highlightSweep(...)`, stamp slams via `stage.stampSlam(...)`, and pop-ins via `stage.popIn(...)`.
+- **No hand graphic:** Animate pure live marker strokes via `stage.drawStroke(...)`, inline Iconify SVGs via `stage.drawIcon("#id", t, { strokeDur: 0.65 })` (draws black outlines first, then reveals colored fills), yellow marker sweeps via `stage.highlightSweep(...)`, stamp slams via `stage.stampSlam(...)`, and pop-ins via `stage.popIn(...)`.
+- **Typographic Contrast:** Pair bold clean sans-serif `Ftitle`/`Fbody` (`InterVariable`) with handwritten `Fhand` (`Patrick Hand`, `.wb-hand` / `.wb-note`) for informal numbers, side notes, and whiteboard annotations.
+- **Organic Arrows & Dividers:** Generate hand-drawn connectors with `stage.hollowArrow(...)`, `stage.curvedArrow(...)`, `stage.lightningArrow(...)`, and `stage.boardDivider(...)`, styled with `.wb-sketch` (`#wb-sketch` SVG filter). Apply `.wb-sketch` **ONLY** to arrows, dividers, and frames — **NEVER** to small text or app screenshots.
+- **Tier-3 Illustrations:** Embed approved Gemini white-background PNGs with `<img class="wb-illustration" src="media/...">` (`mix-blend-mode: multiply` blends pure `#FFFFFF` seamlessly onto `#FAF8F4`).
 - **Opening Frame Rule (`t=0.0`):** Keep the opening headline visible from `t=0` (animate strokes/stamps starting at `t=0.05s`) so frame 0 is never blank white.
 - **Pacing Rule:** Trigger a fresh visual beat every `2–3s` synced with `stage.cue(sceneId, word, fallback)`.
 - **Whip-Pan Zones:** Space zones along X (`1800px` apart for `9:16`, `2600px` for `16:9`) and transition with `stage.whipTo(S.start, { x, y: 0, scale: 1.0, dur: 0.50 })`.
@@ -111,7 +126,7 @@ Use `assets/whiteboard-template.html` as the base:
    ```bash
    python <SKILL_DIR>/scripts/run.py render "<project>" --preview
    ```
-2. **Gate 2 (Mandatory):** Inspect `work/preview/contact.jpg` visually. Verify frame 0 is populated, zero text wraps unexpectedly or clips at edges, real screenshot crops & hand-drawn circles/arrows align accurately, captions stay clear of drawings, and the whiteboard outro is crisp. Present `contact.jpg` to the user for confirmation before final 1080p rendering.
+2. **Gate 2 (Mandatory):** Inspect `work/preview/contact.jpg` visually. Verify frame 0 is populated, zero text wraps unexpectedly or clips at edges, real screenshot crops & hand-drawn circles/arrows align accurately, captions stay clear of drawings, and the whiteboard outro is crisp. Present `contact.jpg` to the user for confirmation before final 1080p rendering, and **explicitly ask whether any programmatic SVG should be upgraded with a Tier-3 Gemini Image illustration** (`icons generate ... --confirmed`).
 3. Render final 1080p MP4 & verify `10/10` QA:
    ```bash
    python <SKILL_DIR>/scripts/run.py render "<project>"

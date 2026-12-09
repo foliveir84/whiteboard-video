@@ -12,8 +12,9 @@ Works out of the box with **Antigravity**, **Claude Code**, **Cursor**, **Codex*
   - **Value Video (5-Act Anti-Sales):** Pain hook → hidden friction → "Aha!" mechanism → concrete proof → soft CTA.
   - **Explainer Video (Didactic):** Clear step-by-step explanation of a system, concept, codebase, or article.
 - **Continuous Hybrid Whiteboard (`#FAF8F4`):**
-  - Live SVG marker drawing (`drawStroke`), highlighter sweeps (`highlightSweep`), stamps (`stampSlam`), and smooth *whip-pan* camera movement across an infinite whiteboard.
-  - **Smart Visual Strategy:** Automatically captures and pins real app screenshots onto the whiteboard (with hand-drawn arrows/circles over real data) when a web UI/URL exists, or builds rich domain-specific SVG whiteboard illustrations when there is no UI.
+  - Live SVG marker drawing (`drawStroke`), stroke-then-fill Iconify animation (`stage.drawIcon`), highlighter sweeps (`highlightSweep`), stamps (`stampSlam`), and smooth *whip-pan* camera movement across an infinite whiteboard.
+  - **Curated 3-Tier Visual Waterfall:** Searches free curated **Iconify** packs first (`openmoji` cartoon priority, `tabler`/`lucide` line, `logos`/`simple-icons` brand logos), falls back automatically to domain-specific programmatic SVGs, and supports explicit opt-in **Gemini Image** escalation (`--confirmed`) with graceful zero-credit/quota fallback. Also captures and pins real app screenshots onto the whiteboard when a web UI/URL exists.
+  - **Handwritten Contrast & Organic Sketch Polish:** Pairs clean bold `Inter` (`Ftitle`/`Fbody`) with bundled handwritten `Patrick Hand` (`Fhand`, full Latin-Extended / PT-PT support) and organic hand-drawn arrows/dividers (`hollowArrow`, `curvedArrow`, `lightningArrow`, `boardDivider`) using a subtle `#wb-sketch` SVG filter.
 - **Gemini TTS + Exact Script Caption Alignment:**
   - Supports `gemini:Charon`, `gemini:Puck`, `gemini:Kore` with custom language/accent prompts (English, European Portuguese `pt-PT`, Spanish, etc.).
   - `align_captions.py` maps speech timestamps onto the exact `script.md` words so subtitles never contain speech-to-text typos.
@@ -112,6 +113,15 @@ python scripts/run.py render path/to/project
 
 # 5. Run 10-point automated QA
 python scripts/run.py qa path/to/project
+
+# 6. Search curated Iconify packs (cartoon | line | logo | all) & optional contact sheet
+python scripts/run.py icons search "medicine" --tier cartoon --sheet path/to/project/work/sheet-medicine.html
+
+# 7. Fetch & sanitize an Iconify SVG for inline whiteboard embedding (stage.drawIcon)
+python scripts/run.py icons fetch "openmoji:pill" path/to/project/media/icons/pill.svg --inline
+
+# 8. Opt-in Tier-3 Gemini Image whiteboard illustration (requires explicit --confirmed)
+python scripts/run.py icons generate "pharmacist checking stock ledger" path/to/project/media/hero.png --confirmed --accent "#059669"
 ```
 
 ---
@@ -120,7 +130,7 @@ python scripts/run.py qa path/to/project
 
 - Rendering, staging, and narration pipeline adapted from [petergyang/video-explainer](https://github.com/petergyang/video-explainer) (MIT License).
 - Deterministic HTML-to-MP4 runtime powered by [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) (Apache-2.0 License).
-- Bundled typography uses [Inter](fonts/OFL.txt) (SIL Open Font License 1.1).
+- Bundled typography uses [Inter](fonts/OFL.txt) and Patrick Hand (SIL Open Font License 1.1).
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details.
 
