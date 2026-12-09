@@ -16,3 +16,13 @@
 - **Source:** https://github.com/rsms/inter
 - **License:** SIL Open Font License 1.1
 - **Attribution:** Bundled variable font (`fonts/InterVariable.woff2`) and full license notice (`fonts/OFL.txt`).
+
+## 4. Patrick Hand Font
+- **Source:** https://github.com/google/fonts/tree/main/ofl/patrickhand (Copyright 2011 The Patrick Hand Project Authors, Patrick Wagesreiter)
+- **License:** SIL Open Font License 1.1
+- **Attribution:** Bundled handwritten marker font (`fonts/PatrickHand-Regular.ttf`) for whiteboard-style labels, headings, and annotations.
+
+## 5. Iconify & Open-Source Icon Sets
+- **Source:** https://iconify.design / https://api.iconify.design
+- **License:** Respective open-source licenses per icon set (e.g., OpenMoji — CC BY-SA 4.0; Noto Emoji — Apache License 2.0; Fluent Emoji Flat / Tabler Icons / Lucide / Streamline Emojis / Simple Icons / SVG Logos — MIT / CC0 / Apache 2.0).
+- **Attribution:** SVG icons fetched and cached at build time via `scripts/icons.py` from public Iconify API open-source collections.

@@ -28,7 +28,8 @@
     "accent_2": "#047857",
     "good": "#059669",
     "warn": "#D97706",
-    "danger": "#DC2626"
+    "danger": "#DC2626",
+    "hand_font": "../fonts/PatrickHand-Regular.ttf"
   },
   "sound_effects": "subtle"
 }

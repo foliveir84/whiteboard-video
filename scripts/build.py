@@ -650,6 +650,11 @@ def build(project, style_arg=None):
         name = os.path.basename(path)
         shutil.copy(path, os.path.join(A, "fonts", name))
         fonts[key] = name
+    hand_path = th.get("hand_font")
+    if hand_path and os.path.isfile(hand_path):
+        hand_name = os.path.basename(hand_path)
+        shutil.copy(hand_path, os.path.join(A, "fonts", hand_name))
+        fonts["hand"] = hand_name
     face_css = "\n".join(f'@font-face {{ font-family: "F{k}"; src: url("assets/fonts/{v}"); font-weight: 100 900; }}' for k, v in fonts.items())
 
     portrait = H > W
